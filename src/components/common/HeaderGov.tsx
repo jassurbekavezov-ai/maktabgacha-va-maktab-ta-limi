@@ -217,25 +217,25 @@ export const HeaderGov: React.FC<HeaderGovProps> = ({ onOpenAdmin, onNavigate, a
         {/* Emblem & Portal Identity */}
         <div
           onClick={() => handleNavClick('asosiy')}
-          className="flex items-center gap-3.5 cursor-pointer group shrink-0"
+          className="flex items-center gap-3.5 sm:gap-4 cursor-pointer group shrink-0"
         >
           <img
             src={stateEmblem}
             alt={t(settings.districtName || "Ta'lim bo'limi logotipi")}
-            className="w-14 h-14 object-contain drop-shadow-xs group-hover:scale-105 transition-transform"
+            className="w-14 h-14 sm:w-[76px] sm:h-[76px] object-contain drop-shadow-xs group-hover:scale-105 transition-transform"
             referrerPolicy="no-referrer"
           />
           <div className="flex flex-col">
             {settings.regionLabel && (
-              <span className="text-xs uppercase tracking-wider font-semibold text-sky-800">
+              <span className="text-xs sm:text-sm uppercase tracking-wider font-semibold text-sky-800">
                 {t(settings.regionLabel)}
               </span>
             )}
-            <span className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug">
+            <span className="text-base sm:text-[26px] sm:leading-8 font-bold text-slate-900 tracking-tight leading-snug">
               {t(settings.districtName)}
             </span>
             {settings.portalSubtitle && (
-              <span className="text-xs text-slate-500 hidden sm:block">
+              <span className="text-xs sm:text-sm text-slate-500 hidden sm:block">
                 {t(settings.portalSubtitle)}
               </span>
             )}

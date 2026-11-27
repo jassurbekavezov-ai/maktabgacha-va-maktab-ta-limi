@@ -1,26 +1,56 @@
 import React, { useState } from 'react';
-import {
-  Users,
-  Building2,
-  FileCheck2,
-  Calendar,
-  Clock,
-  Phone,
-  Mail,
-  CheckCircle2,
-  BookOpen,
-  Edit3
-} from 'lucide-react';
+import { Users, Crown, Clock, Phone, Edit3 } from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
 import { checkAdminSession } from '../../services/adminAuth';
+import { RAHBARIYAT, MUTAXASSISLAR, STAFF_WORK_HOURS, StaffMember } from '../../data/staffData';
+
+const photoSrc = (file: string) => `${import.meta.env.BASE_URL}xodimlar/${file}`;
+
+const PhoneLink: React.FC<{ member: StaffMember; variant?: 'light' | 'dark' }> = ({ member, variant = 'dark' }) => {
+  const cls = variant === 'light'
+    ? 'inline-flex items-center gap-2 bg-white text-sky-900 font-semibold rounded-xl px-3.5 py-2 hover:bg-amber-300 transition-colors'
+    : 'inline-flex items-center gap-1.5 text-sky-800 font-semibold hover:text-sky-600';
+  const inner = (
+    <>
+      <Phone className={variant === 'light' ? 'w-4 h-4' : 'w-3.5 h-3.5'} />
+      <span>{member.phone}</span>
+    </>
+  );
+  return member.tel
+    ? <a href={`tel:${member.tel}`} className={cls}>{inner}</a>
+    : <span className={cls}>{inner}</span>;
+};
+
+const StaffCard: React.FC<{ member: StaffMember; index: number; t: (s?: string) => string }> = ({ member, index, t }) => (
+  <div className="group relative flex gap-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:shadow-lg hover:border-sky-400 hover:-translate-y-0.5 transition-all">
+    <span className="absolute top-3 right-3 text-[10px] font-bold text-slate-300 group-hover:text-sky-300">
+      {String(index).padStart(2, '0')}
+    </span>
+    <div className="w-24 h-32 rounded-xl overflow-hidden bg-slate-100 shrink-0 ring-1 ring-slate-200 group-hover:ring-sky-400 transition-all">
+      <img src={photoSrc(member.photo)} alt={t(member.name)} className="w-full h-full object-cover object-top" loading="lazy" />
+    </div>
+    <div className="flex flex-col min-w-0 flex-1 pr-4">
+      <h3 className="text-[15px] font-bold text-slate-900 leading-snug">{t(member.name)}</h3>
+      <p className="text-xs text-slate-600 mt-1 leading-relaxed line-clamp-4">{t(member.position)}</p>
+      <div className="mt-auto pt-3 space-y-1 text-xs">
+        <div className="flex items-center gap-1.5 text-slate-500">
+          <Clock className="w-3.5 h-3.5 text-sky-700" />
+          <span>{t(STAFF_WORK_HOURS)}</span>
+        </div>
+        <PhoneLink member={member} />
+      </div>
+    </div>
+  </div>
+);
 
 interface AboutSectionProps {
   onEditAbout?: () => void;
 }
 
 export const AboutSection: React.FC<AboutSectionProps> = ({ onEditAbout }) => {
-  const { settings, leaders, t } = usePortal();
-  const [activeTab, setActiveTab] = useState<'rahbariyat' | 'tuzilma' | 'vazifalar' | 'tarix'>('rahbariyat');
+  const { settings, t } = usePortal();
+  const [activeTab, setActiveTab] = useState<'rahbariyat' | 'mutaxassislar'>('rahbariyat');
+  const [chief, ...deputies] = RAHBARIYAT;
   const isAdminLoggedIn = checkAdminSession();
 
   return (
@@ -53,191 +83,80 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onEditAbout }) => {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center justify-center gap-2 mb-8 border-b border-slate-200 pb-3 overflow-x-auto">
-          {[
-            { id: 'rahbariyat', label: `${t(settings.aboutTabLeadersLabel || "Tashkilot rahbariyati")} (${leaders.length})`, icon: Users },
-            { id: 'tuzilma', label: `${t(settings.aboutTabStructureLabel || "Tashkiliy tuzilma va bo'linmalar")} (${settings.branches?.length || 0})`, icon: Building2 },
-            { id: 'vazifalar', label: t(settings.aboutTabTasksLabel || "Asosiy vazifa va funksiyalar"), icon: FileCheck2 },
-            { id: 'tarix', label: t(settings.aboutTabHistoryLabel || "Tashkilot tarixi va me'yoriy asos"), icon: BookOpen },
-          ].map(tab => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                  activeTab === tab.id
-                    ? 'bg-sky-800 text-white shadow-xs'
-                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        <div className="flex justify-center mb-10">
+          <div className="inline-flex p-1.5 bg-slate-100 rounded-2xl border border-slate-200 shadow-inner">
+            {[
+              { id: 'rahbariyat' as const, label: t("Rahbariyat"), count: RAHBARIYAT.length, icon: Crown },
+              { id: 'mutaxassislar' as const, label: t("Mutaxassislar"), count: MUTAXASSISLAR.length, icon: Users },
+            ].map(tab => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-5 sm:px-7 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    active
+                      ? 'bg-sky-800 text-white shadow-md'
+                      : 'text-slate-600 hover:text-sky-800 hover:bg-white'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{tab.label}</span>
+                  <span className={`text-[11px] px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200'}`}>
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* TAB 1: RAHBARIYAT */}
         {activeTab === 'rahbariyat' && (
-          <div className="w3-animate-bottom grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {leaders.map(lead => (
-              <div
-                key={lead.id}
-                className="bg-slate-50/70 rounded-2xl border border-slate-200 p-6 flex flex-col justify-between hover:border-sky-500 hover:bg-white hover:shadow-md transition-all group"
-              >
-                <div>
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="w-16 h-16 rounded-full overflow-hidden bg-slate-200 border-2 border-sky-700 shrink-0">
-                      <img
-                        src={lead.photoUrl}
-                        alt={t(lead.name)}
-                        className="w-full h-full object-cover"
-                        referrerPolicy="no-referrer"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-[11px] font-semibold text-sky-800 uppercase tracking-wider block">
-                        {t(lead.department)}
+          <div key="rahbariyat" className="w3-animate-bottom space-y-6">
+            {chief && (
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-900 via-sky-800 to-sky-700 text-white shadow-lg">
+                <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/5" />
+                <div className="absolute right-24 -bottom-20 w-48 h-48 rounded-full bg-white/5" />
+                <div className="relative flex flex-col sm:flex-row items-center sm:items-stretch gap-6 p-6 sm:p-8">
+                  <div className="w-40 h-52 sm:w-44 sm:h-56 rounded-2xl overflow-hidden bg-white/10 ring-4 ring-white/20 shrink-0 shadow-xl">
+                    <img src={photoSrc(chief.photo)} alt={t(chief.name)} className="w-full h-full object-cover object-top" loading="lazy" />
+                  </div>
+                  <div className="flex flex-col justify-center text-center sm:text-left min-w-0">
+                    <span className="inline-flex self-center sm:self-start items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-amber-400 text-sky-950 px-3 py-1 rounded-full mb-3">
+                      <Crown className="w-3.5 h-3.5" />
+                      {t("Bölim rahbari")}
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-bold leading-tight">{t(chief.name)}</h3>
+                    <p className="text-sky-100 text-sm sm:text-base mt-1.5">{t(chief.position)}</p>
+                    <div className="flex flex-wrap justify-center sm:justify-start gap-3 mt-5 text-sm">
+                      <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2">
+                        <Clock className="w-4 h-4 text-amber-300" />
+                        {t(STAFF_WORK_HOURS)}
                       </span>
-                      <h3 className="text-base font-bold text-slate-900 leading-snug">
-                        {t(lead.name)}
-                      </h3>
-                      <p className="text-xs text-slate-500 font-medium">
-                        {t(lead.position)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-slate-600 line-clamp-3 mb-4 leading-relaxed italic">
-                    "{t(lead.bio)}"
-                  </p>
-
-                  <div className="space-y-2 text-xs text-slate-700 bg-white p-3.5 rounded-xl border border-slate-200 mb-4">
-                    <div className="flex items-start gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-sky-700 shrink-0 mt-0.5" />
-                      <div>
-                        <strong className="text-slate-900">{t("Qabul kunlari")}:</strong> {t(lead.receptionDays)}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-sky-700 shrink-0" />
-                      <div>
-                        <strong className="text-slate-900">{t("Qabul vaqti")}:</strong> {t(lead.receptionHours)}
-                      </div>
+                      <PhoneLink member={chief} variant="light" />
                     </div>
                   </div>
                 </div>
-
-                <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
-                  <a
-                    href={`tel:${lead.phone.replace(/\D/g, '')}`}
-                    className="flex items-center gap-1.5 text-sky-800 font-semibold hover:underline"
-                  >
-                    <Phone className="w-3.5 h-3.5" />
-                    <span>{lead.phone}</span>
-                  </a>
-                  <a
-                    href={`mailto:${lead.email}`}
-                    className="flex items-center gap-1 text-slate-500 hover:text-slate-800"
-                    title={lead.email}
-                  >
-                    <Mail className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">{t("Pochta")}</span>
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* TAB 2: TASHKILIY TUZILMA VA BO'LINMALAR */}
-        {activeTab === 'tuzilma' && (
-          <div className="w3-animate-bottom space-y-4 max-w-4xl mx-auto">
-            {settings.aboutStructureNote && (
-              <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 text-xs text-sky-900 mb-4">
-                <strong>{t("Eslatma")}:</strong> {t(settings.aboutStructureNote)}
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {(settings.branches || []).map(branch => (
-                <div
-                  key={branch.id}
-                  className="bg-slate-50 p-5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-white transition-all shadow-2xs"
-                >
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <h3 className="text-sm font-bold text-slate-900 leading-snug">
-                      {t(branch.name)}
-                    </h3>
-                    <span className="text-[11px] font-semibold bg-sky-100 text-sky-800 px-2 py-0.5 rounded shrink-0">
-                      {branch.staffCount} {t("nafar xodim")}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-slate-600 mb-3 leading-relaxed">
-                    {t(branch.description)}
-                  </p>
-
-                  <div className="pt-2 border-t border-slate-200 text-xs flex flex-wrap items-center justify-between gap-2 text-slate-700">
-                    <div>
-                      <span className="text-slate-500">{t(settings.aboutHeadRoleLabel || "Bo'linma rahbari")}: </span>
-                      <strong className="text-slate-900">{t(branch.head)}</strong>
-                    </div>
-                    <a
-                      href={`tel:${branch.phone.replace(/\D/g, '')}`}
-                      className="text-sky-800 font-semibold hover:underline flex items-center gap-1"
-                    >
-                      <Phone className="w-3 h-3" />
-                      <span>{branch.phone}</span>
-                    </a>
-                  </div>
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {deputies.map((m, i) => (
+                <StaffCard key={m.photo} member={m} index={i + 2} t={t} />
               ))}
             </div>
           </div>
         )}
 
-        {/* TAB 3: ASOSIY VAZIFALAR */}
-        {activeTab === 'vazifalar' && (
-          <div className="w3-animate-bottom max-w-4xl mx-auto bg-slate-50 rounded-2xl border border-slate-200 p-6 sm:p-8">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-sky-700" />
-              <span>{t(settings.aboutTasksTitle || "Tashkilotning asosiy vazifa va faoliyat yo'nalishlari")}</span>
-            </h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {(settings.tasksList || []).map((task, idx) => (
-                <div
-                  key={idx}
-                  className="p-3.5 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 flex items-start gap-2.5 shadow-2xs"
-                >
-                  <span className="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center shrink-0 text-[11px]">
-                    {idx + 1}
-                  </span>
-                  <span className="leading-relaxed">{t(task)}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 4: TASHKILOT TARIXI VA NIZOMI */}
-        {activeTab === 'tarix' && (
-          <div className="w3-animate-bottom max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">
-                {t(settings.aboutHistoryTitle || "Tarixiy ma'lumot va rivojlanish bosqichlari")}
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                {t(settings.departmentHistory)}
-              </p>
-            </div>
-
-            <div className="p-4 bg-sky-50 rounded-xl border border-sky-100 text-xs text-sky-950">
-              <strong className="block mb-1">{t(settings.aboutCharterLabel || "Nizom va huquqiy asos")}:</strong>
-              <p>{t(settings.departmentCharter)}</p>
-            </div>
+        {/* TAB 2: MUTAXASSISLAR */}
+        {activeTab === 'mutaxassislar' && (
+          <div key="mutaxassislar" className="w3-animate-bottom grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {MUTAXASSISLAR.map((m, i) => (
+              <StaffCard key={m.photo} member={m} index={i + 1} t={t} />
+            ))}
           </div>
         )}
       </div>

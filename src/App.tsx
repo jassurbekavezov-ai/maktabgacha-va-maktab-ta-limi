@@ -3,7 +3,7 @@ import { PortalProvider, usePortal } from './context/PortalContext';
 import { HeaderGov } from './components/common/HeaderGov';
 import { BreakingTicker } from './components/common/BreakingTicker';
 import { HeroSection } from './components/home/HeroSection';
-import { StatsStrip } from './components/home/StatsStrip';
+
 import { AboutSection } from './components/home/AboutSection';
 import { OrganizationsDirectory } from './components/home/OrganizationsDirectory';
 import { DocumentsSection } from './components/home/DocumentsSection';
@@ -120,7 +120,7 @@ function PortalMain() {
         {/* Tashkilot haqida */}
         {activeSection === 'bolim-haqida' && (
           <>
-            <StatsStrip />
+            
             <AboutSection onEditAbout={() => handleOpenAdmin('about')} />
           </>
         )}

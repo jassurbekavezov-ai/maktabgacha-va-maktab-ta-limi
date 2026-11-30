@@ -117,7 +117,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onEditAbout }) => {
         {activeTab === 'rahbariyat' && (
           <div key="rahbariyat" className="w3-animate-bottom space-y-6">
             {chief && (
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-900 via-sky-800 to-sky-700 text-white shadow-lg">
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-900 via-sky-800 to-sky-700 text-white shadow-lg max-w-[720px] mx-auto">
                 <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/5" />
                 <div className="absolute right-24 -bottom-20 w-48 h-48 rounded-full bg-white/5" />
                 <div className="relative flex flex-col sm:flex-row items-center sm:items-stretch gap-6 p-6 sm:p-8">

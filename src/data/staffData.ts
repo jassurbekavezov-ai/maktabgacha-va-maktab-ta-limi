@@ -12,7 +12,7 @@ export interface StaffMember {
 export const STAFF_WORK_HOURS = "Duşanba–Juma, 9:00 – 18:00";
 
 export const RAHBARIYAT: StaffMember[] = [
-  { name: "Jumaniyozov Shokir Rozmetovich", position: "Tuman ta'lim bo'limi boshlig'i", phone: "+998 97 792-22-33", tel: "+998977922233", photo: "r01.jpg" },
+  { name: "Jumaniyozov Shokir Rozmetovich", position: "Tuman ta'lim bo'limi boshlig'i", phone: "+998 97 792-22-33", tel: "+998977922233", photo: "1796041107157_photo_2026-11-30_17-17-51.jpg" },
   { name: "Bekbaltayev Şuhrat Karimberganovich", position: "Maktablar faoliyatini muvofiqlaştiriş şöba rahbari — boshliq oʻrinbosari", phone: "+998 93 749-56-00", tel: "+998937495600", photo: "r02.jpg" },
   { name: "Allakuliyev Mahmudjon Olimboyevich", position: "Ta’lim taşkilotlarida tarbiyaviy işlarni muvofiqlaştiriş şöba rahbari", phone: "+998 97 459-09-90", tel: "+998974590990", photo: "r03.jpg" },
   { name: "Yaqubov Farrux Egamberganovich", position: "Inson resurslari bilan işlaş böyiça boş mutaxassis", phone: "+998 93 469-69-60", tel: "+998934696960", photo: "r04.jpg" },

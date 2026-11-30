@@ -61,7 +61,7 @@ export const FooterGov: React.FC<{ onOpenAdmin: () => void; onNavigate: (s: stri
               </li>
               <li>
                 <button onClick={() => onNavigate('bolim-haqida')} className="hover:text-white transition-colors">
-                  {t(settings.navLabels?.about || "Tashkilot haqida")}
+                  {t("Tashkilot tuzilmasi")}
                 </button>
               </li>
               <li>

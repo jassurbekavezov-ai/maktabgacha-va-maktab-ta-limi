@@ -57,7 +57,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onEditAbout }) => {
     <section id="bolim-haqida" className="py-12 bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-8 relative">
+        <div className="text-center max-w-3xl mx-auto mb-8 relative hidden">
           <div className="flex items-center justify-center gap-2">
             <span className="text-xs uppercase tracking-wider font-semibold text-sky-800">
               {t(settings.aboutKicker || "Tashkilot faoliyati")}

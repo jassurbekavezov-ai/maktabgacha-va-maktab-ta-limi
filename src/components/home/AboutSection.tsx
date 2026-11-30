@@ -8,7 +8,7 @@ const photoSrc = (file: string) => `${import.meta.env.BASE_URL}xodimlar/${file}`
 
 const PhoneLink: React.FC<{ member: StaffMember; variant?: 'light' | 'dark' }> = ({ member, variant = 'dark' }) => {
   const cls = variant === 'light'
-    ? 'inline-flex items-center gap-2 bg-white text-sky-900 font-semibold rounded-xl px-3.5 py-2 hover:bg-amber-300 transition-colors'
+    ? 'inline-flex items-center gap-1.5 bg-white text-sky-900 font-semibold rounded-lg px-2.5 py-1.5 hover:bg-amber-300 transition-colors'
     : 'inline-flex items-center gap-1.5 text-sky-800 font-semibold hover:text-sky-600';
   const inner = (
     <>
@@ -117,22 +117,22 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onEditAbout }) => {
         {activeTab === 'rahbariyat' && (
           <div key="rahbariyat" className="w3-animate-bottom space-y-6">
             {chief && (
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-900 via-sky-800 to-sky-700 text-white shadow-lg max-w-[720px] mx-auto">
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-900 via-sky-800 to-sky-700 text-white shadow-lg max-w-[560px] mx-auto">
                 <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/5" />
                 <div className="absolute right-24 -bottom-20 w-48 h-48 rounded-full bg-white/5" />
-                <div className="relative flex flex-col sm:flex-row items-center sm:items-stretch gap-6 p-6 sm:p-8">
-                  <div className="w-40 h-52 sm:w-44 sm:h-56 rounded-2xl overflow-hidden bg-white/10 ring-4 ring-white/20 shrink-0 shadow-xl">
+                <div className="relative flex flex-col sm:flex-row items-center sm:items-stretch gap-4 p-4">
+                  <div className="w-24 h-32 sm:w-28 sm:h-36 rounded-xl overflow-hidden bg-white/10 ring-2 ring-white/20 shrink-0 shadow-xl">
                     <img src={photoSrc(chief.photo)} alt={t(chief.name)} className="w-full h-full object-cover object-top" loading="lazy" />
                   </div>
                   <div className="flex flex-col justify-center text-center sm:text-left min-w-0">
-                    <span className="inline-flex self-center sm:self-start items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-amber-400 text-sky-950 px-3 py-1 rounded-full mb-3">
+                    <span className="inline-flex self-center sm:self-start items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-sky-950 px-2.5 py-0.5 rounded-full mb-2">
                       <Crown className="w-3.5 h-3.5" />
                       {t("Bölim rahbari")}
                     </span>
-                    <h3 className="text-2xl sm:text-3xl font-bold leading-tight">{t(chief.name)}</h3>
-                    <p className="text-sky-100 text-sm sm:text-base mt-1.5">{t(chief.position)}</p>
-                    <div className="flex flex-wrap justify-center sm:justify-start gap-3 mt-5 text-sm">
-                      <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2">
+                    <h3 className="text-lg sm:text-xl font-bold leading-tight">{t(chief.name)}</h3>
+                    <p className="text-sky-100 text-xs sm:text-sm mt-1">{t(chief.position)}</p>
+                    <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-3 text-xs">
+                      <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5">
                         <Clock className="w-4 h-4 text-amber-300" />
                         {t(STAFF_WORK_HOURS)}
                       </span>

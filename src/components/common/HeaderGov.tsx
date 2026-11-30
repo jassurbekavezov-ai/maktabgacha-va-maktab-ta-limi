@@ -41,7 +41,7 @@ export const HeaderGov: React.FC<HeaderGovProps> = ({ onOpenAdmin, onNavigate, a
 
   const navItems = [
     { id: 'asosiy', label: t(settings.navLabels?.home || 'Asosiy') },
-    { id: 'bolim-haqida', label: t(settings.navLabels?.about || 'Tashkilot haqida') },
+    { id: 'bolim-haqida', label: t('Tashkilot tuzilmasi') },
     { id: 'muassasalar', label: t(settings.navLabels?.orgs || 'Muassasalar') },
     { id: 'hujjatlar', label: t(settings.navLabels?.docs || 'Hujjatlar') },
     { id: 'yangiliklar', label: t(settings.navLabels?.news || 'Yangiliklar') },

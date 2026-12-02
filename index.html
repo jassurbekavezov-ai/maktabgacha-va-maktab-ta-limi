@@ -16,9 +16,9 @@
     <!-- QISH TAROVATI: qor yog'ishi va arcalar (faqat dekabr–fevral oylarida ko'rinadi) -->
     <style>
       #qish-qor{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998}
-      .qish-arca{position:fixed;bottom:0;width:110px;height:auto;pointer-events:none;z-index:9999;transform-origin:50% 100%;animation:qishTebran 4s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+      .qish-arca{position:fixed;bottom:0;width:110px;height:auto;pointer-events:none;z-index:20;transform-origin:50% 100%;animation:qishTebran 4s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
       .qish-arca.chap{left:8px}
-      .qish-arca.ong{right:8px;animation-delay:-2s}
+      .qish-arca.ong{right:90px;animation-delay:-2s}
       .qish-arca .chiroq{animation:qishMilt 1.2s ease-in-out infinite}
       .qish-arca .chiroq:nth-child(3n){animation-delay:.4s}
       .qish-arca .chiroq:nth-child(3n+1){animation-delay:.8s}
@@ -26,7 +26,8 @@
       @keyframes qishTebran{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
       @keyframes qishMilt{0%,100%{opacity:1}50%{opacity:.15}}
       @keyframes qishYulduz{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
-      @media (max-width:640px){.qish-arca{width:64px}}
+      @media (max-width:1023px){.qish-arca{bottom:58px}.qish-arca.ong{right:78px}}
+      @media (max-width:640px){.qish-arca{width:60px}}
       @media (prefers-reduced-motion:reduce){.qish-arca,.qish-arca *{animation:none!important}}
     </style>
     <script>

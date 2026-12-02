@@ -122,21 +122,46 @@
               W = window.innerWidth; H = window.innerHeight;
               c.width = W * dpr; c.height = H * dpr;
               ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              var soni = Math.min(140, Math.round(W / 9));
+              var soni = Math.min(120, Math.round(W / 11));
               while (qorlar.length < soni) qorlar.push(yangi(true));
               qorlar.length = soni;
             };
             var yangi = function (boshida) {
-              return { x: Math.random() * W, y: boshida ? Math.random() * H : -10, r: 1.5 + Math.random() * 3,
+              return { x: Math.random() * W, y: boshida ? Math.random() * H : -10, r: 4 + Math.random() * 5, a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.04, k: Math.floor(Math.random() * 3),
                 v: 0.5 + Math.random() * 1.3, s: Math.random() * 6.28, sv: 0.01 + Math.random() * 0.02 };
             };
             purkash = function (x, y) {
               for (var k = 0; k < 14 && uchqun.length < 450; k++) {
                 uchqun.push({ x: x, y: y, vx: 0.8 + Math.random() * 4.5, vy: -1 - Math.random() * 3.5,
-                  r: 1.5 + Math.random() * 3, s: Math.random() * 6.28 });
+                  r: 4 + Math.random() * 5, s: Math.random() * 6.28, a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.08, k: Math.floor(Math.random() * 3) });
               }
             };
-            var doira = function (x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.stroke(); };
+            var shoxlar = [[[-11, 8], [-19, 6]], [[-14, 10], [-23, 5]], [[-8, 6], [-15, 8], [-22, 5]]];
+            var naqsh = function (tur) {
+              var cv = document.createElement("canvas"); cv.width = cv.height = 64;
+              var g = cv.getContext("2d"); g.translate(32, 32); g.lineCap = "round"; g.lineJoin = "round";
+              var shox = function () {
+                g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -27);
+                shoxlar[tur].forEach(function (b) {
+                  g.moveTo(0, b[0]); g.lineTo(-b[1] * 0.8, b[0] - b[1] * 0.6);
+                  g.moveTo(0, b[0]); g.lineTo(b[1] * 0.8, b[0] - b[1] * 0.6);
+                });
+                g.stroke();
+              };
+              var chizish = function (rang, en) {
+                g.strokeStyle = rang; g.lineWidth = en;
+                for (var i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3); shox(); g.restore(); }
+              };
+              chizish("rgba(100,145,200,0.85)", 8);
+              chizish("#ffffff", 4.5);
+              return cv;
+            };
+            var naqshlar = [naqsh(0), naqsh(1), naqsh(2)];
+            var parcha = function (q) {
+              var co = Math.cos(q.a) * dpr, si = Math.sin(q.a) * dpr;
+              ctx.setTransform(co, si, -si, co, q.x * dpr, q.y * dpr);
+              ctx.drawImage(naqshlar[q.k], -q.r, -q.r, q.r * 2, q.r * 2);
+            };
             var chiz = function () {
               ctx.clearRect(0, 0, W, H);
               ctx.fillStyle = "rgba(255,255,255,0.95)";
@@ -146,15 +171,16 @@
                 var q = qorlar[i];
                 q.y += q.v; q.s += q.sv; q.x += Math.sin(q.s) * 0.6;
                 if (q.y > H + 10) { qorlar[i] = yangi(false); continue; }
-                doira(q.x, q.y, q.r);
+                q.a += q.va; parcha(q);
               }
               for (var j = uchqun.length - 1; j >= 0; j--) {
                 var u = uchqun[j];
                 u.vy = Math.min(u.vy + 0.07, 1.6); u.vx *= 0.985; u.s += 0.03;
                 u.x += u.vx + Math.sin(u.s) * 0.4; u.y += u.vy;
                 if (u.y > H + 10 || u.x > W + 10) { uchqun.splice(j, 1); continue; }
-                doira(u.x, u.y, u.r);
+                u.a += u.va; parcha(u);
               }
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
               requestAnimationFrame(chiz);
             };
             window.addEventListener("resize", olcham);

@@ -13,6 +13,95 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- QISH TAROVATI: qor yog'ishi va arcalar (faqat dekabr–fevral oylarida ko'rinadi) -->
+    <style>
+      #qish-qor{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998}
+      .qish-arca{position:fixed;bottom:0;width:110px;height:auto;pointer-events:none;z-index:9999;transform-origin:50% 100%;animation:qishTebran 4s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+      .qish-arca.chap{left:8px}
+      .qish-arca.ong{right:8px;animation-delay:-2s}
+      .qish-arca .chiroq{animation:qishMilt 1.2s ease-in-out infinite}
+      .qish-arca .chiroq:nth-child(3n){animation-delay:.4s}
+      .qish-arca .chiroq:nth-child(3n+1){animation-delay:.8s}
+      .qish-arca .yulduz{transform-box:fill-box;transform-origin:center;animation:qishYulduz 1.6s ease-in-out infinite}
+      @keyframes qishTebran{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+      @keyframes qishMilt{0%,100%{opacity:1}50%{opacity:.15}}
+      @keyframes qishYulduz{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+      @media (max-width:640px){.qish-arca{width:64px}}
+      @media (prefers-reduced-motion:reduce){.qish-arca,.qish-arca *{animation:none!important}}
+    </style>
+    <script>
+      (function () {
+        var oy = new Date().getMonth();
+        if (!(oy === 11 || oy === 0 || oy === 1)) return; // faqat dekabr, yanvar, fevral
+        var arcaSvg =
+          '<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="43" y="118" width="14" height="20" rx="2" fill="#7a4a21"/>' +
+          '<polygon points="50,14 20,55 80,55" fill="#2e8b47"/>' +
+          '<polygon points="50,36 12,86 88,86" fill="#24773b"/>' +
+          '<polygon points="50,64 4,120 96,120" fill="#1c6331"/>' +
+          '<path d="M30 52 Q50 60 70 50 M22 82 Q50 92 80 80 M14 114 Q50 126 88 112" stroke="#f5d76e" stroke-width="2" fill="none"/>' +
+          '<g>' +
+          '<circle class="chiroq" cx="38" cy="45" r="3.2" fill="#ff3b3b"/>' +
+          '<circle class="chiroq" cx="60" cy="47" r="3.2" fill="#ffd400"/>' +
+          '<circle class="chiroq" cx="50" cy="32" r="3.2" fill="#3bb4ff"/>' +
+          '<circle class="chiroq" cx="30" cy="76" r="3.4" fill="#ffd400"/>' +
+          '<circle class="chiroq" cx="50" cy="68" r="3.4" fill="#ff3b3b"/>' +
+          '<circle class="chiroq" cx="70" cy="78" r="3.4" fill="#3bb4ff"/>' +
+          '<circle class="chiroq" cx="22" cy="108" r="3.6" fill="#3bb4ff"/>' +
+          '<circle class="chiroq" cx="40" cy="100" r="3.6" fill="#ffd400"/>' +
+          '<circle class="chiroq" cx="60" cy="104" r="3.6" fill="#ff3b3b"/>' +
+          '<circle class="chiroq" cx="78" cy="110" r="3.6" fill="#ffd400"/>' +
+          '<circle class="chiroq" cx="50" cy="116" r="3.6" fill="#3bb4ff"/>' +
+          '</g>' +
+          '<polygon class="yulduz" points="50,2 52.35,8.76 59.51,8.91 53.8,13.24 55.88,20.09 50,16 44.12,20.09 46.2,13.24 40.49,8.91 47.65,8.76" fill="#ffd700" stroke="#f0a500" stroke-width="1"/>' +
+          '</svg>';
+        function boshla() {
+          ["chap", "ong"].forEach(function (tomon) {
+            var d = document.createElement("div");
+            d.className = "qish-arca " + tomon;
+            d.setAttribute("aria-hidden", "true");
+            d.innerHTML = arcaSvg;
+            document.body.appendChild(d);
+          });
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var c = document.createElement("canvas");
+          c.id = "qish-qor";
+          c.setAttribute("aria-hidden", "true");
+          document.body.appendChild(c);
+          var ctx = c.getContext("2d"), W, H, dpr, qorlar = [];
+          function olcham() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            W = window.innerWidth; H = window.innerHeight;
+            c.width = W * dpr; c.height = H * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            var soni = Math.min(140, Math.round(W / 9));
+            while (qorlar.length < soni) qorlar.push(yangi(true));
+            qorlar.length = soni;
+          }
+          function yangi(boshida) {
+            return { x: Math.random() * W, y: boshida ? Math.random() * H : -10, r: 1.5 + Math.random() * 3,
+              v: 0.5 + Math.random() * 1.3, s: Math.random() * 6.28, sv: 0.01 + Math.random() * 0.02 };
+          }
+          function chiz() {
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = "rgba(255,255,255,0.95)";
+            ctx.strokeStyle = "rgba(120,160,210,0.7)";
+            ctx.lineWidth = 0.8;
+            for (var i = 0; i < qorlar.length; i++) {
+              var q = qorlar[i];
+              q.y += q.v; q.s += q.sv; q.x += Math.sin(q.s) * 0.6;
+              if (q.y > H + 10) { qorlar[i] = yangi(false); continue; }
+              ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.2832); ctx.fill(); ctx.stroke();
+            }
+            requestAnimationFrame(chiz);
+          }
+          window.addEventListener("resize", olcham);
+          olcham(); chiz();
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boshla);
+        else boshla();
+      })();
+    </script>
   </body>
 </html>
 

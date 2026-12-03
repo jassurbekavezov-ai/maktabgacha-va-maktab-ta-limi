@@ -24,6 +24,7 @@ import { toNewUzbekAlphabet } from '../utils/uzbekTypography';
 
 import { createGoogleAdminSession, isEmailAllowedAdmin } from '../services/adminAuth';
 import { normalizeSettings } from '../utils/normalizeSettings';
+import { murojaatApiYoqilgan, botgaMurojaatYuborish } from '../services/murojaatApi';
 
 export interface AdminGoogleAuthResult {
   authorized: boolean;
@@ -867,6 +868,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const submitCitizenAppeal = async (data: Omit<CitizenAppeal, 'id' | 'trackingCode' | 'date' | 'status'>): Promise<string> => {
+    // Bot ulangan bo'lsa — murojaat bot jadvaliga yoziladi va adminga Telegramda xabar boradi
+    if (murojaatApiYoqilgan()) {
+      return botgaMurojaatYuborish(data);
+    }
     const randomCode = `ORG-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     const newAppeal: CitizenAppeal = {
       ...data,

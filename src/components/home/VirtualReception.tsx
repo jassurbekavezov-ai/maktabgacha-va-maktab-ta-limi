@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Send, Search, CheckCircle2, Clock, AlertCircle, FileText, Phone, User, MapPin } from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
 import { CitizenAppeal } from '../../types';
+import { murojaatApiYoqilgan, botdanHolatOlish } from '../../services/murojaatApi';
 
 export const VirtualReception: React.FC = () => {
   const { settings, appeals, submitCitizenAppeal, organizations, t } = usePortal();
@@ -53,13 +54,16 @@ export const VirtualReception: React.FC = () => {
     }
   };
 
-  const handleSearchAppeal = (e: React.FormEvent) => {
+  const handleSearchAppeal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchCode.trim()) return;
 
     const codeClean = searchCode.trim().toUpperCase();
-    const found = appeals.find(a => a.trackingCode.toUpperCase() === codeClean);
-    setSearchedAppeal(found || null);
+    let found: CitizenAppeal | null = appeals.find(a => a.trackingCode.toUpperCase() === codeClean) || null;
+    if (!found && murojaatApiYoqilgan()) {
+      try { found = await botdanHolatOlish(codeClean); } catch { found = null; }
+    }
+    setSearchedAppeal(found);
     setHasSearched(true);
   };
 
@@ -344,19 +348,25 @@ export const VirtualReception: React.FC = () => {
                   </div>
 
                   <div className="space-y-3 text-xs sm:text-sm text-slate-700 mb-4">
-                    <div>
-                      <strong className="text-slate-900">{t("Fuqaro:")}</strong> {t(searchedAppeal.fullName)}
-                    </div>
+                    {searchedAppeal.fullName && (
+                      <div>
+                        <strong className="text-slate-900">{t("Fuqaro:")}</strong> {t(searchedAppeal.fullName)}
+                      </div>
+                    )}
                     <div>
                       <strong className="text-slate-900">{t("Sana:")}</strong> {searchedAppeal.date}
                     </div>
-                    <div>
-                      <strong className="text-slate-900">{t("Mavzu:")}</strong> {t(searchedAppeal.subject)}
-                    </div>
+                    {searchedAppeal.subject && (
+                      <div>
+                        <strong className="text-slate-900">{t("Mavzu:")}</strong> {t(searchedAppeal.subject)}
+                      </div>
+                    )}
+                    {searchedAppeal.message && (
                     <div className="bg-white p-3 rounded-lg border border-slate-200">
                       <strong className="text-slate-900 block mb-1">{t("Murojaat matni:")}</strong>
                       <p className="text-slate-600 italic">{t(searchedAppeal.message)}</p>
                     </div>
+                    )}
 
                     {searchedAppeal.replyMessage && (
                       <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl mt-3">
